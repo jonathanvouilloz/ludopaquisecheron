@@ -1,5 +1,6 @@
 import { readLudoHubConfig, type LudoHubConfig } from '../lib/ludohub/config'
 import { markdownBlocks } from '../lib/editorial-markdown'
+import { markPageDegraded } from '../lib/page-cache'
 
 export type PublishedRegulation = {
   title: string
@@ -19,6 +20,12 @@ export async function loadPublishedRegulation(
   config: LudoHubConfig = readLudoHubConfig(),
   fetcher: typeof fetch = globalThis.fetch,
 ): Promise<RegulationResult> {
+  const result = await readPublishedRegulation(config, fetcher)
+  if (result.source !== 'live') markPageDegraded()
+  return result
+}
+
+async function readPublishedRegulation(config: LudoHubConfig, fetcher: typeof fetch): Promise<RegulationResult> {
   const unavailable: RegulationResult = { source: 'unavailable', document: null }
   if (!config.apiBase || config.issue) return unavailable
   const url = new URL(config.apiBase)

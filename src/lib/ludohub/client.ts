@@ -40,6 +40,7 @@ import {
   type Parser,
 } from "./validators.js";
 import { launchFixtureFetch } from './launch-fixture.js'
+import { markPageDegraded } from '../page-cache.js'
 
 export type ReadOptions<T> = { fallback?: T; timeoutMs?: number };
 export type ListOptions<T> = ReadOptions<T> & { site?: string; limit?: number };
@@ -62,6 +63,7 @@ function failure<T>(
   fallback: T | undefined,
   status?: number,
 ): LudoHubResult<T> {
+  markPageDegraded();
   if (fallback !== undefined)
     return { source: "fallback", data: fallback, reason, status };
   if (reason === "not_configured")

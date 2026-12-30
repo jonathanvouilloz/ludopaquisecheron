@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config'
 import vercel from '@astrojs/vercel'
+import { cacheVercel } from '@astrojs/vercel/cache'
 
 const rawOrigin = process.env.PUBLIC_SITE_ORIGIN?.trim()
 let site
@@ -15,4 +16,6 @@ export default defineConfig({
   site,
   output: 'server',
   adapter: vercel(),
+  // Durée et conditions : src/middleware.ts. Changer d'hébergeur = changer d'adaptateur et de fournisseur ici.
+  cache: { provider: cacheVercel() },
 })

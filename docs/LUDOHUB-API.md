@@ -42,6 +42,17 @@ Les méthodes disponibles sont `sites`, `announcements`, `news`, `newsDetail`, `
 
 Les champs `bodyMarkdown`, `answerMarkdown`, `bioMarkdown` et `descriptionMarkdown` restent du texte. Ne jamais les injecter comme HTML brut : utiliser un rendu Markdown dont le HTML est désactivé et dont les liens sont limités aux protocoles attendus.
 
+## Cache des pages
+
+`src/middleware.ts` demande au CDN de garder chaque page dix minutes (`cache` d'Astro, fournisseur
+`cacheVercel()` dans `astro.config.mjs`). Une modification faite dans LudoHub apparaît donc au plus
+tard après dix minutes, plus la minute de cache de l'API ; un déploiement vide ce cache.
+
+Une page n'est gardée que si elle répond `200` et que tous ses contenus viennent de LudoHub. Dès
+qu'une lecture échoue (`markPageDegraded()`, appelé par le client et par `regulation.ts`), la page
+de repli est servie sans être gardée et la visite suivante réessaie. Un nouveau chargement qui ne
+passe pas par le client doit appeler `markPageDegraded()` lui aussi, depuis le frontmatter d'une page.
+
 ## Validation, projection et limites
 
 Une réponse distante valide n’est jamais retournée telle quelle. Le client reconstruit
